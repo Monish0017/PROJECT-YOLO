@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Integrated Road Surface and Obstacle Detection System with Kalman Filter-Based Sensor Fusion for Enhanced Vehicle Safety">
+    <title>Integrated Road Safety System — Real-time Detection Dashboard</title>
+
+    <!-- External Libraries (Section 4.2) -->
+    <script src="https://cdn.socket.io/4.5.4/socket.io.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <!-- Application Styles -->
+    <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+    <div class="container">
+        <!-- ============================================= -->
+        <!-- Header — System Title & Connection Status     -->
+        <!-- ============================================= -->
+        <div class="header">
+            <h1>🚗 Integrated Road Safety System</h1>
+            <p>Real-time Obstacle Detection with Kalman Filter-Based Sensor Fusion (Section 3.4)</p>
+            <div style="margin-top: 15px;">
+                <span class="status-indicator disconnected" id="statusIndicator"></span>
+                <span id="connectionStatus">Disconnected</span>
+            </div>
+        </div>
+
+        <div class="main-content">
+            <!-- ============================================= -->
+            <!-- Input Layer — Video Feed (Section 3.1)        -->
+            <!-- Camera: Logitech C920, 1280×720 (Section 4.1) -->
+            <!-- ============================================= -->
+            <div class="video-section">
+                <h2>📹 Video Feed — Input Layer</h2>
+                <div class="video-controls">
+                    <button class="btn btn-primary" id="btnStartWebcam" onclick="startWebcam()">Start Webcam</button>
+                    <button class="btn btn-danger" id="btnStop" onclick="stopProcessing()">Stop</button>
+                    <div class="file-input-wrapper">
+                        <button class="btn btn-info" id="btnUpload" onclick="document.getElementById('videoFileInput').click()">Upload Video</button>
+                        <input type="file" id="videoFileInput" accept="video/*" style="display: none;" onchange="uploadVideo(this.files[0])">
+                    </div>
+                    <div class="filter-control">
+                        <label for="riskFilterMode">Display Filter</label>
+                        <select id="riskFilterMode" onchange="setDetectionFilterMode(this.value)">
+                            <option value="high">Only High Risk (Red Alerts)</option>
+                            <option value="medium_high">Medium + High Risk</option>
+                            <option value="all" selected>Show All With Bounding Boxes</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="video-display" id="videoContainer">
+                    <video id="videoElement" style="display: none;" autoplay></video>
+                    <img id="processedVideo" style="display: none;" />
+                    <div class="placeholder" id="placeholder">Select video source to start</div>
+                </div>
+
+                <!-- Real-time Statistics -->
+                <div class="stats-section">
+                    <div class="stat-card">
+                        <h3>Sensor Distance (§3.3.1)</h3>
+                        <div class="value" id="sensorDistance">--</div>
+                    </div>
+                    <div class="stat-card" style="border-left-color: #2196F3;">
+                        <h3>Vehicles Detected (§3.2.1)</h3>
+                        <div class="value" id="vehicleCount">0</div>
+                    </div>
+                    <div class="stat-card" style="border-left-color: #ff9800;">
+                        <h3>Obstacles Found (§3.2.3)</h3>
+                        <div class="value" id="obstacleCount">0</div>
+                    </div>
+                    <div class="stat-card" style="border-left-color: #f44336;">
+                        <h3>Active Alerts (§3.5)</h3>
+                        <div class="value" id="alertCount">0</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ============================================= -->
+            <!-- Output Layer — Detection Results (Section 3.1)-->
+            <!-- ============================================= -->
+            <div class="detections-section">
+                <h2>🎯 Detection Results — Processing Layer</h2>
+
+                <!-- Section 3.2.1: Vehicle Detection (YOLOv8) -->
+                <div class="detection-category">
+                    <h3>🚙 Vehicles — YOLOv8 Detection (§3.2.1)</h3>
+                    <div id="vehicleList">
+                        <div style="color: #999; text-align: center; padding: 20px;">
+                            No vehicles detected
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Section 3.2.3: Road Surface Anomaly Detection -->
+                <div class="detection-category">
+                    <h3>⚠️ Road Obstacles — Surface Anomaly Detection (§3.2.3)</h3>
+                    <div id="obstacleList">
+                        <div style="color: #999; text-align: center; padding: 20px;">
+                            No obstacles detected
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Section 3.2.4: Traffic Sign Recognition -->
+                <div class="detection-category">
+                    <h3>🚦 Traffic Signs — Sign Recognition (§3.2.4)</h3>
+                    <div id="signList">
+                        <div style="color: #999; text-align: center; padding: 20px;">
+                            No signs detected
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ============================================= -->
+            <!-- Sensor Fusion Analysis (Section 3.4)          -->
+            <!-- Kalman Filter-Based Fusion (Eq. 8-10)         -->
+            <!-- ============================================= -->
+            <div class="fusion-section">
+                <h2>🔬 Sensor Fusion Analysis — Kalman Filter (§3.4)</h2>
+                <p style="color: #666; margin-bottom: 20px;">
+                    Kalman Filter-based fusion combining camera vision (§3.2) and
+                    ultrasonic sensor data (§3.3). Achieves 95% accuracy with
+                    steady-state Kalman gain K ≈ 0.67 (Section 5.3).
+                </p>
+
+                <div class="fusion-grid" id="fusionGrid">
+                    <div class="fusion-card">
+                        <h4>Fusion Algorithm Status</h4>
+                        <p id="fusionStatus" style="color: #999;">Waiting for data...</p>
+                    </div>
+                </div>
+
+                <!-- Fusion Chart — visualizes Eq. 11, 12 convergence -->
+                <div style="margin-top: 20px; background: white; padding: 20px; border-radius: 10px;">
+                    <canvas id="fusionChart"></canvas>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Loading Overlay -->
+    <div class="loading" id="loadingIndicator">
+        <div class="spinner"></div>
+        <div>Processing video through pipeline (§3.2 → §3.4 → §3.5)...</div>
+    </div>
+
+    <!-- ============================================= -->
+    <!-- JavaScript Modules (Section 4.2)              -->
+    <!-- ============================================= -->
+    <script src="js/socket_handler.js?v=3"></script>
+    <script src="js/video_processor.js?v=3"></script>
+    <script src="js/ui_updater.js?v=3"></script>
+    <script src="js/fusion_chart.js"></script>
+    <script src="js/app.js"></script>
+</body>
+</html>

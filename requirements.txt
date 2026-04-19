@@ -1,0 +1,13 @@
+# Integrated Road Safety System — Dependencies
+# Section 4.2: Software Implementation
+#
+# Backend: Python 3.8+, Flask + Socket.IO, OpenCV 4.8, YOLOv8n
+# Frontend: HTML5/JavaScript (no Python deps)
+
+flask>=2.0.0
+flask-cors>=3.0.0
+flask-socketio>=5.0.0
+opencv-python>=4.8.0
+numpy>=1.21.0
+ultralytics>=8.0.0
+pyserial>=3.5

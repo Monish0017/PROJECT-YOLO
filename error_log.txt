@@ -1,0 +1,74 @@
+Traceback (most recent call last):
+  File "C:\Users\User\D\project\pro2\backend\app.py", line 383, in handle_video_frame
+    result = process_frame(frame, sensor_distance)
+  File "C:\Users\User\D\project\pro2\backend\app.py", line 129, in process_frame
+    obstacles = detect_road_surface(frame)
+  File "C:\Users\User\D\project\pro2\backend\computer_vision\road_surface_detection.py", line 110, in detect_road_surface
+    gray = cv2.cvtColor(roi, cv2.COLOR_BGR2GRAY)
+           ^^^
+NameError: name 'cv2' is not defined
+
+Traceback (most recent call last):
+  File "C:\Users\User\D\project\pro2\backend\app.py", line 383, in handle_video_frame
+    result = process_frame(frame, sensor_distance)
+  File "C:\Users\User\D\project\pro2\backend\app.py", line 129, in process_frame
+    obstacles = detect_road_surface(frame)
+  File "C:\Users\User\D\project\pro2\backend\computer_vision\road_surface_detection.py", line 110, in detect_road_surface
+    gray = cv2.cvtColor(roi, cv2.COLOR_BGR2GRAY)
+           ^^^
+NameError: name 'cv2' is not defined
+
+Traceback (most recent call last):
+  File "C:\Users\User\D\project\pro2\backend\app.py", line 383, in handle_video_frame
+    result = process_frame(frame, sensor_distance)
+  File "C:\Users\User\D\project\pro2\backend\app.py", line 129, in process_frame
+    obstacles = detect_road_surface(frame)
+  File "C:\Users\User\D\project\pro2\backend\computer_vision\road_surface_detection.py", line 110, in detect_road_surface
+    gray = cv2.cvtColor(roi, cv2.COLOR_BGR2GRAY)
+           ^^^
+NameError: name 'cv2' is not defined
+
+Traceback (most recent call last):
+  File "C:\Users\User\D\project\pro2\backend\app.py", line 383, in handle_video_frame
+    result = process_frame(frame, sensor_distance)
+  File "C:\Users\User\D\project\pro2\backend\app.py", line 129, in process_frame
+    obstacles = detect_road_surface(frame)
+  File "C:\Users\User\D\project\pro2\backend\computer_vision\road_surface_detection.py", line 110, in detect_road_surface
+    gray = cv2.cvtColor(roi, cv2.COLOR_BGR2GRAY)
+           ^^^
+NameError: name 'cv2' is not defined
+
+Traceback (most recent call last):
+  File "C:\Users\User\D\project\pro2\backend\app.py", line 383, in handle_video_frame
+    result = process_frame(frame, sensor_distance)
+  File "C:\Users\User\D\project\pro2\backend\app.py", line 129, in process_frame
+    obstacles = detect_road_surface(frame)
+  File "C:\Users\User\D\project\pro2\backend\computer_vision\road_surface_detection.py", line 110, in detect_road_surface
+    gray = cv2.cvtColor(roi, cv2.COLOR_BGR2GRAY)
+           ^^^
+NameError: name 'cv2' is not defined
+
+Traceback (most recent call last):
+  File "C:\Users\User\D\project\pro2\backend\app.py", line 403, in handle_video_frame
+    result = process_frame(frame, sensor_distance, filter_mode)
+  File "C:\Users\User\D\project\pro2\backend\app.py", line 140, in process_frame
+    vehicles = detect_vehicles(frame)
+  File "C:\Users\User\D\project\pro2\backend\computer_vision\vehicle_detection.py", line 122, in detect_vehicles
+    results = _vehicle_model(frame, conf=YOLO_CONFIDENCE_THRESHOLD)
+  File "C:\Users\User\D\project\pro2\venv\Lib\site-packages\ultralytics\engine\model.py", line 177, in __call__
+    return self.predict(source, stream, **kwargs)
+           ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\User\D\project\pro2\venv\Lib\site-packages\ultralytics\engine\model.py", line 536, in predict
+    return self.predictor.predict_cli(source=source) if is_cli else self.predictor(source=source, stream=stream)
+                                                                    ~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\User\D\project\pro2\venv\Lib\site-packages\ultralytics\engine\predictor.py", line 226, in __call__
+    return list(self.stream_inference(source, model, *args, **kwargs))  # merge list of Results into one
+  File "C:\Users\User\D\project\pro2\venv\Lib\site-packages\torch\utils\_contextlib.py", line 61, in generator_context
+    response = gen.send(request)
+  File "C:\Users\User\D\project\pro2\venv\Lib\site-packages\ultralytics\engine\predictor.py", line 377, in stream_inference
+    t = tuple(x.t / self.seen * 1e3 for x in profilers)  # speeds per image
+  File "C:\Users\User\D\project\pro2\venv\Lib\site-packages\ultralytics\engine\predictor.py", line 377, in <genexpr>
+    t = tuple(x.t / self.seen * 1e3 for x in profilers)  # speeds per image
+              ~~~~^~~~~~~~~~~
+ZeroDivisionError: float division by zero
+

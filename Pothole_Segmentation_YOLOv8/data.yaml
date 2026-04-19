@@ -1,0 +1,11 @@
+names:
+- Pothole
+nc: 1
+roboflow:
+  license: CC BY 4.0
+  project: pothole_segmentation_yolov8
+  url: https://universe.roboflow.com/farzad/pothole_segmentation_yolov8/dataset/1
+  version: 1
+  workspace: farzad
+train: c:\Users\User\D\project\pro2\Pothole_Segmentation_YOLOv8\train\images
+val: ../valid/images

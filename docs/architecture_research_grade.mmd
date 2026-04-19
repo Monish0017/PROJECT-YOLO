@@ -1,0 +1,111 @@
+%%{init: {"theme": "base", "themeVariables": {"fontFamily": "Georgia, Times New Roman, serif", "fontSize": "15px"}, "flowchart": {"curve": "basis", "nodeSpacing": 48, "rankSpacing": 62, "padding": 16}}}%%
+flowchart LR
+
+  %% =========================
+  %% INPUT LANE
+  %% =========================
+  subgraph INPUT[Input Layer]
+    direction TB
+    CAM[Camera\nLogitech C920\n1280 by 720 at 30 FPS]
+    US[Ultrasonic Sensor\nHC-SR04\nRange 2 to 400 cm]
+    ESP[ESP32 Serial Bridge\nUART 115200 baud\nDistance by pulse time]
+    MODE[UI Display Mode\nall, medium_high, high]
+    US -->|echo timing| ESP
+  end
+
+  %% =========================
+  %% PROCESSING LANE
+  %% =========================
+  subgraph PROC[Processing Layer]
+    direction TB
+
+    subgraph CV[Computer Vision]
+      direction LR
+      VEH[Vehicle and Animal Detection\nYOLOv8n conf 0.60]
+      POT[Pothole Detection\nFine-tuned model conf 0.18\nROI bottom 65 percent]
+      CONE[Traffic Cone Detection\nFine-tuned model conf 0.08\nROI bottom 85 percent]
+      CAN[Debris and Speedbump\nCanny plus Contours\nThresholds 50 and 150]
+      SIGN[Traffic Sign Recognition\nHSV segmentation\nROI top 55 percent\n20 sign classes]
+    end
+
+    DIST[Distance Estimation\nBounding box area to distance mapping]
+
+    subgraph FUSE[Fusion and Tracking]
+      direction LR
+      ASSOC[Track Association\nNearest center match\nLimit 90 px]
+      GATE[Consistency Gate\nLarge residual and high confidence\nCamera-only fallback]
+      VAR[Adaptive Variance\nCamera noise by confidence\nSensor noise by residual]
+      KF[Kalman Fusion\nGain-based distance update]
+      SONLY[Sensor-only Obstacle\nCreate unknown object if needed]
+    end
+
+    EQ[Model Equations\nEq.2 distance, Eq.8 to Eq.12 fusion, Eq.13 threat]
+    THR[Threat Assessment\nDistance class and velocity weighted\nAlert when threat is high and object is near]
+  end
+
+  %% =========================
+  %% OUTPUT LANE
+  %% =========================
+  subgraph OUT[Output Layer]
+    direction TB
+    ANN[Annotated Video Frame\nMode-aware overlay and risk coloring]
+    HIST[Fusion History Chart\nCamera vs Sensor vs Fused]
+    DASH[Flask and Socket.IO Dashboard\nLive detections and alerts]
+  end
+
+  %% =========================
+  %% LEGEND
+  %% =========================
+  subgraph LEG[Risk Legend]
+    direction TB
+    L1[High Risk]
+    L2[Medium Risk]
+    L3[Low Risk]
+  end
+
+  %% =========================
+  %% DATA FLOW
+  %% =========================
+  CAM -->|video frames| CV
+  ESP -->|sensor distance| FUSE
+  MODE -->|display filter| ANN
+
+  VEH --> DIST
+  POT --> DIST
+  CONE --> DIST
+  CAN --> DIST
+
+  DIST -->|camera distance| ASSOC
+  ASSOC --> GATE --> VAR --> KF
+  SONLY --> THR
+  KF --> THR
+  SIGN --> THR
+  EQ --> THR
+
+  THR -->|fused objects and alert flag| ANN
+  KF --> HIST
+  ANN --> DASH
+  HIST --> DASH
+
+  %% =========================
+  %% STYLES
+  %% =========================
+  classDef input fill:#EDF4FF,stroke:#275D9B,color:#173A63,stroke-width:1.7px;
+  classDef vision fill:#ECF8ED,stroke:#3C8C56,color:#1F5130,stroke-width:1.7px;
+  classDef fusion fill:#FFF4E8,stroke:#B96D25,color:#6E3E12,stroke-width:1.7px;
+  classDef equation fill:#F4F2FF,stroke:#6F58B0,color:#2F2461,stroke-width:1.7px;
+  classDef threat fill:#FDECEC,stroke:#B23A3A,color:#6E1E1E,stroke-width:2.2px;
+  classDef output fill:#E8F8F3,stroke:#1E8A71,color:#135244,stroke-width:1.7px;
+  classDef high fill:#FFE4E4,stroke:#C52E2E,color:#741919,stroke-width:1.7px;
+  classDef medium fill:#FFF2DC,stroke:#B07114,color:#6C420B,stroke-width:1.7px;
+  classDef low fill:#E8F7E8,stroke:#2F8C47,color:#1C552C,stroke-width:1.7px;
+
+  class CAM,US,ESP,MODE input;
+  class VEH,POT,CONE,CAN,SIGN,DIST vision;
+  class ASSOC,GATE,VAR,KF,SONLY fusion;
+  class EQ equation;
+  class THR threat;
+  class ANN,HIST,DASH output;
+  class L1 high;
+  class L2 medium;
+  class L3 low;

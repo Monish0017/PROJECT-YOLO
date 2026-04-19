@@ -1,0 +1,6 @@
+https://www.mdpi.com/1424-8220/24/24/7895?utm_source=chatgpt.com
+
+to run 
+start app.py
+then run python -m http.server 8000
+connect esp32 donot open IDE ARDUINO

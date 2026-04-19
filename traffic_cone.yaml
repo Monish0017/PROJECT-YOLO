@@ -1,0 +1,7 @@
+path: C:/Users/User/D/project/pro2/Cone-Detection/TraCon_dataset
+train: images/train
+val: images/val
+test: images/test
+
+names:
+  0: traffic cone
